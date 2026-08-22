@@ -6,19 +6,12 @@ const rejectedCount = document.getElementById("rejected-count");
 
 const jobsCount = document.getElementById("jobs-count");
 
+
+
 const tabButtons = document.querySelectorAll(".tab-btn");
 
 
-// ==========================================
-// CURRENT TAB
-// ==========================================
-
 let currentTab = "all";
-
-
-// ==========================================
-// RENDER JOBS
-// ==========================================
 
 function renderJobs() {
 
@@ -28,6 +21,7 @@ function renderJobs() {
   if (currentTab === "all") {
 
     filteredJobs = jobs;
+    body(filteredJobs)
 
   }
 
@@ -37,6 +31,8 @@ function renderJobs() {
     filteredJobs = jobs.filter(
       job => job.status === "interview"
     );
+    body(filteredJobs)
+    console.log(filteredJobs)
 
   }
 
@@ -46,14 +42,9 @@ function renderJobs() {
     filteredJobs = jobs.filter(
       job => job.status === "rejected"
     );
+    body(filteredJobs)
 
   }
-
-
-  // Clear previous cards
-
-  jobsContainer.innerHTML = "";
-
 
   // Empty state
 
@@ -62,19 +53,19 @@ function renderJobs() {
     jobsContainer.innerHTML = `
 
       <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-10 text-center">
-
-        <div class="text-5xl mb-4">
-          📋
-        </div>
-
-        <h3 class="text-xl font-bold text-slate-700">
-          No jobs Available
-        </h3>
-
-        <p class="text-sm text-slate-500 mt-2">
-          There are no jobs available in this category.
-        </p>
-
+  
+          <div class="mb-4">
+            <img src="./assets/jobs.png" alt="" class="w-20 h-20 mx-auto object-contain">
+          </div>
+  
+          <h3 class="text-xl font-bold text-slate-700">
+            No jobs Available
+          </h3>
+  
+          <p class="text-sm text-slate-500 mt-2">
+            There are no jobs available in this category.
+          </p>
+  
       </div>
 
     `;
@@ -87,25 +78,25 @@ function renderJobs() {
 
   // Create cards
 
-  filteredJobs.forEach(job => {
+
+
+
+  updateCounts();
+
+}
+
+function body(jobs){jobsContainer.innerHTML=""
+    jobs.forEach(job => {
 
     const card = document.createElement("div");
 
-    card.className = `
-      bg-white
-      rounded-2xl
-      p-6
-      shadow-sm
-      border
-      border-slate-200
-    `;
-
-
+    card.className = `bg-white rounded-xl p-5 shadow-sm border border-slate-200 relative`;
+    
     card.innerHTML = `
 
       <!-- Card Header -->
 
-      <div class="flex items-start justify-between gap-3">
+      <div class="flex items-start justify-between">
 
         <div>
 
@@ -113,9 +104,15 @@ function renderJobs() {
             ${job.companyName}
           </h3>
 
-          <p class="text-indigo-600 font-semibold mt-1">
+          <p class="text-slate-500 font-semibold mt-1">
             ${job.position}
           </p>
+
+          <!-- DELETE BUTTON -->
+          <button onclick="deleteJob(${job.id})" class="absolute top-5 right-5 w-8 h-8 rounded-full border 
+           border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-200 transition" title="Delete Job">
+            <i class="fa-regular fa-trash-can text-xs"></i>
+          </button>
 
         </div>
 
@@ -157,17 +154,14 @@ function renderJobs() {
 
       </div>
       
-
-      <div class="flex flex-col sm:flex-row gap-3 mt-6">
-
-        <button class="btn btn-success btn-outline" onclick="changeStatus(${job.id}, 'Not Applied')">
-          Not Applied
-        </button>
-
+      <div class="mt-4">
+      
+        <span class="inline-flex items-center bg-blue-100 text-blue-900 px-4 py-2 rounded-lg text-lg font-medium">
+          NOT APPLIED
+        </span>
+      
       </div>
 
-
-      
       <!-- Description -->
 
       <p class="text-sm text-slate-500 leading-6 mt-4">
@@ -175,23 +169,15 @@ function renderJobs() {
       </p>
 
 
-
       <!-- Buttons -->
 
-      <div class="flex flex-col sm:flex-row gap-3 mt-6">
+      <div class="sm:flex-row gap-3 mt-2">
 
-        <button
-          class="btn btn-success btn-outline flex-1"
-          onclick="changeStatus(${job.id}, 'interview')"
-        >
+        <button class="btn btn-success btn-outline flex-1" onclick="changeStatus(${job.id}, 'interview')">
           Interview
         </button>
 
-
-        <button
-          class="btn btn-error btn-outline flex-1"
-          onclick="changeStatus(${job.id}, 'rejected')"
-        >
+        <button class="btn btn-error btn-outline flex-1" onclick="changeStatus(${job.id}, 'rejected')">
           Rejected
         </button>
 
@@ -203,63 +189,40 @@ function renderJobs() {
     jobsContainer.appendChild(card);
 
   });
-
-
-  updateCounts();
-
 }
 
 
-// ==========================================
-// CHANGE JOB STATUS
-// ==========================================
-
 function changeStatus(jobId, newStatus) {
 
-  const job = jobs.find(
-    job => job.id === jobId
-  );
-
+  const job = jobs.find(job => job.id === jobId);
 
   if (!job) {
     return;
   }
-
 
   // Change status
 
   job.status = newStatus;
 
 
-  /*
-    যদি All tab থেকে status change করি,
-    তাহলে All tab-এই থাকব।
+  // if (
+  //   currentTab === "interview" &&
+  //   newStatus === "rejected"
+  // ) {
 
-    Interview tab থেকে Rejected করলে
-    Rejected tab automatically open হবে।
-
-    Rejected tab থেকে Interview করলে
-    Interview tab automatically open হবে।
-  */
-
-  if (
-    currentTab === "interview" &&
-    newStatus === "rejected"
-  ) {
-
-    currentTab = "rejected";
-
-  }
+  //   currentTab = "rejected";
+h
+  // }
 
 
-  if (
-    currentTab === "rejected" &&
-    newStatus === "interview"
-  ) {
+  // if (
+  //   currentTab === "rejected" &&
+  //   newStatus === "interview"
+  // ) {
 
-    currentTab = "interview";
+  //   currentTab = "interview";
 
-  }
+  // }
 
 
   updateActiveTab();
@@ -269,70 +232,38 @@ function changeStatus(jobId, newStatus) {
 }
 
 
-// ==========================================
-// DELETE JOB
-// ==========================================
-
 function deleteJob(jobId) {
 
-  const index = jobs.findIndex(
-    job => job.id === jobId
-  );
-
+  const index = jobs.findIndex(job => job.id === jobId);
 
   if (index === -1) {
     return;
   }
 
-
-  const confirmDelete = confirm(
-    "Are you sure you want to delete this job?"
-  );
-
+  const confirmDelete = confirm("Are you sure you want to delete this job?");
 
   if (!confirmDelete) {
     return;
   }
 
-
-  // Delete job
-
   jobs.splice(index, 1);
-
-
-  // Render again
 
   renderJobs();
 
 }
 
 
-// ==========================================
-// UPDATE DASHBOARD COUNTS
-// ==========================================
-
 function updateCounts() {
-
-  // Total
 
   const totalJobs = jobs.length;
 
-
-  // Interview
-
   const interviewJobs = jobs.filter(
-    job => job.status === "interview"
-  ).length;
-
-
-  // Rejected
+    job => job.status === "interview")
+  .length;
 
   const rejectedJobs = jobs.filter(
     job => job.status === "rejected"
   ).length;
-
-
-  // Dashboard
 
   totalCount.innerText = totalJobs;
 
@@ -341,48 +272,21 @@ function updateCounts() {
   rejectedCount.innerText = rejectedJobs;
 
 
-  // Current tab jobs count
+  if (currentTab === "all") {jobsCount.innerText = totalJobs;}
 
-  if (currentTab === "all") {
+  else if (currentTab === "interview") {jobsCount.innerText = interviewJobs;}
 
-    jobsCount.innerText = totalJobs;
-
-  }
-
-  else if (currentTab === "interview") {
-
-    jobsCount.innerText = interviewJobs;
-
-  }
-
-  else if (currentTab === "rejected") {
-
-    jobsCount.innerText = rejectedJobs;
-
-  }
+  else if (currentTab === "rejected") {jobsCount.innerText = rejectedJobs;}
 
 }
-
-
-// ==========================================
-// TAB FUNCTIONALITY
-// ==========================================
 
 tabButtons.forEach(button => {
 
   button.addEventListener("click", () => {
 
-    // Get selected tab
-
     currentTab = button.dataset.tab;
 
-
-    // Change active button
-
     updateActiveTab();
-
-
-    // Render selected jobs
 
     renderJobs();
 
@@ -390,10 +294,6 @@ tabButtons.forEach(button => {
 
 });
 
-
-// ==========================================
-// ACTIVE TAB
-// ==========================================
 
 function updateActiveTab() {
 
@@ -418,11 +318,6 @@ function updateActiveTab() {
   });
 
 }
-
-
-// ==========================================
-// INITIAL RENDER
-// ==========================================
 
 updateActiveTab();
 
